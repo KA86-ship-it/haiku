@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>俳句メーカー</title>
+  <style>
+    /* 全体のリセットとモダンゴシックの設定 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* モダンなゴシック体フォントファミリー */
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      color: #1a1a1a;
+    }
+
+    /* メインカードのスタイリング */
+    .app-card {
+      width: 90%;
+      max-width: 460px;
+      background: #ffffff;
+      padding: 60px 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 14px;
+      letter-spacing: 0.4em;
+      margin-bottom: 60px;
+      font-weight: 500;
+      color: #999;
+      text-transform: uppercase;
+    }
+
+    /* 俳句表示エリア */
+    .haiku-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+
+    .line {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.1em;
+      min-height: 1.4em;
+      color: #000000; /* すべて黒で統一 */
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* ボタンのスタイリング */
+    .btn-wrap {
+      margin-top: 20px;
+    }
+    button {
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      padding: 16px 48px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 0.3em;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      background: #333;
+    }
+    button:active {
+      transform: translateY(0);
+    }
+
+    /* コメントエリア */
+    .comment-area {
+      margin-top: 40px;
+      font-size: 13px;
+      color: #888;
+      min-height: 1.5em;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <h1>俳句メーカー</h1>
+
+    <div class="haiku-container">
+      <div class="line" id="kami"></div>
+      <div class="line" id="naka"></div>
+      <div class="line" id="shimo"></div>
+    </div>
+
+    <div class="btn-wrap">
+      <button onclick="generate()">紡ぐ</button>
+      <div class="comment-area" id="comment"></div>
+    </div>
+  </div>
+
+  <script>
+    // 【上五】5音（すべて季語）
+    const kamiData = [
+      "朧月","山笑う","花冷えに","風光る","春の闇","しゃぼん玉","初桜","落花燃ゆ","春の宵","花筏",
+      "鳥の恋","永き日や","春疾風","陽炎や","雛飾り","ふきのとう","草餅や","春隣","東風吹く","朧夜や",
+      "夏に入る","若葉風","薄暑かな","薫風や","五月雨","蛍火や","噴水や","滝の音","夏の海","蝉しぐれ",
+      "入道雲","夕立ちや","涼風や","かき氷","金魚鉢","ひまわりや","晩夏かな","短夜や","青嵐","熱帯夜",
+      "天の川","送り火や","夏の蝶","草いきれ","サングラス","遠花火","苔清水","麻の服","宵闇や","風鈴や",
+      "秋立つや","秋の風","いわし雲","秋うらら","不知火や","流れ星","虫の声","金木犀","鹿鳴くや","霧の海",
+      "案山子かな","新米や","秋惜しむ","露の玉","野分かな","重陽や","秋の暮れ","月冴える","待宵や","後の月",
+      "秋深し","雁の列","銀杏散る","秋灯","鰯雲","色づくや","秋の山","良夜かな","露霜や","星月夜",
+      "冬隣","凩や","冬の朝","冬の雲","寒昴","雪の花","初雪や","氷張る","湯豆腐や","息白し",
+      "寒稽古","枯れ枝や","冬籠り","霜柱","小春凪","師走かな","山眠る","綿帽子","冬の月","隙間風"
+    ];
+
+    // 【中七】厳密に7音
+    const nakaData = [
+      "通知の音の","窓に映った","画面を滑る","静かな部屋の","降り積もる雪",
+      "遠ざかる足","無言で交わす","青き空見る","喉に詰まった","月夜に光る",
+      "澱んだ空気を","心は遠く","時計の針が","椅子が軋んだ","拍手の中に",
+      "余白を埋める","溜息ひとつ","逸らした目線","冷めた珈琲","進む議事録",
+      "問いを投げかけ","震える声の","重き肩先","溶けゆく声の","モニタに映る",
+      "見失う先の","紫の雲","堂々巡りの","砂時計振る","場の色にただ",
+      "床を見つめて","剥がれないまま","疲れが滲む","言葉を尖らせ","境界線を",
+      "頷き返す","三時の鐘の","捲る紙の音","虚しく響く","息を止めてる",
+      "迷い込んだ日","指先に残る","立ち尽くした","霧に包まれ","虚空を見つめ",
+      "掻き回す泡","凍る表情","選んだ言葉","余白を壊す","泳ぐ魚よ",
+      "飲み干した青","重責を負い","刺さる視線や","振り向きざまの","伸びゆく影を",
+      "砂のように時","無理を続けて","澱が溜まって","雲の中ゆく","途切れた声が",
+      "部屋の中にて","画面越しなる","迷い道ゆく","瞬きをして","石になるまで",
+      "咳払いした","瞬間のこと","胸の奥なる","水が流れる","喋りすぎた日",
+      "賽を振りだす","窓の外見る","泥舟に乗る","音だけがする","仰ぎ見る空",
+      "隙間からもれ","影のようにね","一粒の露","砂漠の中で","風に攫われ",
+      "消える言の葉","閉じられぬまま","乾いた音が","並べる嘘を","問いかける日々",
+      "記憶の中に","形のない日","意味のない文字","くれてゆく窓","遠ざかる音",
+      "空いたままの席","名前を呼んだ","帰り道ゆく","混じる電子音","揺られゆく日々",
+      "月に現れ","溶けゆく姿","独りきりなる","夢見てる明日","心の戸をば",
+      "キーを叩けば","誰もいないね","嘘を重ねて","淡い光の","夜風に吹かれ",
+      "ビルの明かりの","夢の続きを","愛をささやく","星を数えて","明日を信じて"
+    ];
+
+    // 【下五】5音
+    const shimoData = [
+      "大丈夫","独り言","わらってる","まだ行ける","それも良し","気にしない",
+      "踏んばれる","息を吐く","信じてる","進めそう","目を閉じる","割り切れる",
+      "慣れてきた","受け流す","もう無理だ","心折れ","膝が笑う","限界だ",
+      "自信ない","帰りたい","黙り込む","空を仰ぐ","少し休む","まだ途中",
+      "目を逸らす","流される","覚悟する","開き直る","腹を括る","顔に出る",
+      "震えてる","うつむいてる","光ある","道はある","続きある","立て直す",
+      "やり直す","踏んばろう","ないていい","わるくない","いきていく","今日を行く",
+      "まえにでる","すすむだけ","止まらない","受け入れる","まあいいか","それでいい",
+      "深呼吸","忘れよう","任せよう","少し寝る","そらをみる","ねこをすう",
+      "さけをのむ","きおくなし","定時です","有給へ","サウナ行く","肉を食う",
+      "風呂入る","いぬをみる","おしをみる","虚無になる","バグだった","戻るキー",
+      "仕様です","寝て忘る","夢の中","風になる","保存する","ログアウト",
+      "夜が更ける","朝が来る","時は行く","星光る","ただそこに","影ひとつ",
+      "雨の音","指動く","目を伏せる","祈りかな","明日へと","終わりゆく",
+      "さようなら","ありがとう","また明日","終わりなき","日常を","たんたんと",
+      "凛として","ひっそりと","静けさを","音もなく","ゆるやかに","あざやかに"
+    ];
+
+    const comments = ["景色が、少しだけ変わる。","それは、誰にも言えない本音。","電子の海に、言葉を放つ。","季節は巡り、タスクは積もる。","心に、小さな波紋を。","不完全な、ぼくたちの記録。","静止した時間、動く言葉。","都会の片隅、五七五。","明日の君へ、届く一句。","墨の香りと、ピクセルの影。"];
+
+    function r(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function generate() {
+      const k = document.getElementById("kami"), n = document.getElementById("naka"), s = document.getElementById("shimo"), c = document.getElementById("comment");
+      
+      // アニメーション効果：一度透明にしてから切り替える
+      [k, n, s].forEach(el => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(5px)";
+      });
+
+      setTimeout(() => {
+        k.textContent = r(kamiData);
+        n.textContent = r(nakaData);
+        s.textContent = r(shimoData);
+        
+        [k, n, s].forEach(el => {
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0)";
+        });
+      }, 200);
+
+      c.textContent = r(comments);
+    }
+
+    // 初期化実行
+    generate();
+  </script>
+</body>
+</html>
